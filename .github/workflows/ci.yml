@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-baseline:
+    name: Repository baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate required project files
+        run: |
+          set -euo pipefail
+          for file in README.md LICENSE ROADMAP.md CONTRIBUTING.md SECURITY.md AGENTS.md; do
+            test -s "$file"
+          done
+          grep -q "MIT License" LICENSE
+      - name: Report SDK development status
+        run: |
+          if test -f package.json; then
+            echo "SDK package detected. Add required lint, typecheck, test, build and dependency jobs before publication (tracked in configuration backlog)."
+          else
+            echo "Pre-development baseline: no SDK package exists yet. This check validates repository documentation only."
+          fi
