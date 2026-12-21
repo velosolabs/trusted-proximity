@@ -26,3 +26,12 @@ export type {
   LocationPrecision,
   ProximityResult,
 } from "./types.js";
+
+export { ExpoLocationProvider } from "./providers/expo-location.js";
+export type {
+  ExpoLocationModule,
+  ExpoLocationProviderConfig,
+} from "./providers/expo-location.js";
+
+export { WebGeolocationProvider } from "./providers/web-geolocation.js";
+export type { WebGeolocationConfig } from "./providers/web-geolocation.js";
