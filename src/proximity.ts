@@ -1,6 +1,6 @@
 import type { BackendAdapter } from "./backend.js";
 import type { LocationProvider } from "./location.js";
-import { distanceBetween, bearingBetween, isLocationStale } from "./location.js";
+import { distanceBetween, bearingBetween, isLocationStale, coarsenLocation } from "./location.js";
 import type {
   Contact,
   ContactInvitation,
@@ -52,8 +52,17 @@ export class ProximityClient {
   }
 
   async shareLocation(): Promise<void> {
+    const prefs = await this.backend.getSharingPreferences();
+    if (!prefs.enabled) {
+      throw new SharingDisabledError();
+    }
+    if (prefs.expiresAt && new Date(prefs.expiresAt).getTime() < Date.now()) {
+      throw new SharingExpiredError();
+    }
+
     const sample = await this.location.getCurrentLocation();
-    return this.backend.publishLocation(sample);
+    const coarsened = coarsenLocation(sample, prefs.precision);
+    return this.backend.publishLocation(coarsened);
   }
 
   async getContactLocation(contactId: string): Promise<SharedLocation | null> {
@@ -98,5 +107,19 @@ export class ProximityClient {
 
   async deleteAllData(): Promise<void> {
     return this.backend.deleteAllData();
+  }
+}
+
+export class SharingDisabledError extends Error {
+  constructor() {
+    super("Location sharing is disabled");
+    this.name = "SharingDisabledError";
+  }
+}
+
+export class SharingExpiredError extends Error {
+  constructor() {
+    super("Location sharing session has expired");
+    this.name = "SharingExpiredError";
   }
 }

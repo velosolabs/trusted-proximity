@@ -71,21 +71,20 @@ describe("MockBackendAdapter", () => {
     });
     mock.seedLocation({
       contactId: "seed-1",
-      displayName: "Seeded User",
-      location: {
+      sample: {
         latitude: -33.87,
         longitude: 151.21,
         accuracy: 10,
         timestamp: "2024-01-01T00:00:00Z",
       },
-      updatedAt: "2024-01-01T00:00:00Z",
+      stale: false,
     });
 
     const contacts = await mock.getContacts();
     expect(contacts).toHaveLength(1);
 
     const loc = await mock.getSharedLocation("seed-1");
-    expect(loc?.location.latitude).toBe(-33.87);
+    expect(loc?.sample.latitude).toBe(-33.87);
   });
 
   it("deletes all data", async () => {

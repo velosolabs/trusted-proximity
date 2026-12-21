@@ -1,4 +1,4 @@
-export { ProximityClient } from "./proximity.js";
+export { ProximityClient, SharingDisabledError, SharingExpiredError } from "./proximity.js";
 export type { ProximityClientConfig } from "./proximity.js";
 
 export type {
@@ -14,7 +14,7 @@ export type {
   LocationError,
   LocationErrorCode,
 } from "./location.js";
-export { isLocationStale, distanceBetween, bearingBetween } from "./location.js";
+export { isLocationStale, distanceBetween, bearingBetween, coarsenLocation } from "./location.js";
 
 export type {
   Contact,
