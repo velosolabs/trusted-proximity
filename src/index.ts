@@ -1,5 +1,9 @@
 export { ProximityClient, SharingDisabledError, SharingExpiredError } from "./proximity.js";
-export type { ProximityClientConfig } from "./proximity.js";
+export type {
+  ProximityClientConfig,
+  ProximityMonitorConfig,
+  ProximityMonitorHandle,
+} from "./proximity.js";
 
 export type {
   BackendAdapter,
