@@ -66,6 +66,25 @@ export function bearingBetween(
   return ((toDeg(Math.atan2(y, x)) % 360) + 360) % 360;
 }
 
+import type { LocationPrecision } from "./types.js";
+
+export function coarsenLocation(
+  sample: LocationSample,
+  precision: LocationPrecision,
+): LocationSample {
+  if (precision === "exact") return sample;
+
+  const decimals = precision === "approximate" ? 2 : 0;
+  const factor = 10 ** decimals;
+
+  return {
+    latitude: Math.round(sample.latitude * factor) / factor,
+    longitude: Math.round(sample.longitude * factor) / factor,
+    accuracy: precision === "approximate" ? Math.max(sample.accuracy, 1100) : Math.max(sample.accuracy, 111_000),
+    timestamp: sample.timestamp,
+  };
+}
+
 function toRad(deg: number): number {
   return (deg * Math.PI) / 180;
 }
