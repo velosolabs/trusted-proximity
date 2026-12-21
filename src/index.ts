@@ -35,3 +35,6 @@ export type {
 
 export { WebGeolocationProvider } from "./providers/web-geolocation.js";
 export type { WebGeolocationConfig } from "./providers/web-geolocation.js";
+
+export { HttpBackendAdapter, HttpError } from "./adapters/http-backend.js";
+export { MockBackendAdapter } from "./adapters/mock-backend.js";
