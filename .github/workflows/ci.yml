@@ -14,6 +14,9 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 20, 22]
     steps:
       - uses: actions/checkout@v4
       - name: Validate required project files
@@ -23,10 +26,14 @@ jobs:
             test -s "$file"
           done
           grep -q "MIT License" LICENSE
-      - name: Report SDK development status
-        run: |
-          if test -f package.json; then
-            echo "SDK package detected. Add required lint, typecheck, test, build and dependency jobs before publication (tracked in configuration backlog)."
-          else
-            echo "Pre-development baseline: no SDK package exists yet. This check validates repository documentation only."
-          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Test
+        run: npx vitest run
+      - name: Build
+        run: npx tsc
