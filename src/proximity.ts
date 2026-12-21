@@ -9,6 +9,18 @@ import type {
   SharingPreferences,
 } from "./types.js";
 
+export interface ProximityMonitorConfig {
+  radiusMeters: number;
+  intervalMs?: number;
+  onEnter?: (result: ProximityResult) => void;
+  onLeave?: (contactId: string) => void;
+  onError?: (error: Error) => void;
+}
+
+export interface ProximityMonitorHandle {
+  stop(): void;
+}
+
 export interface ProximityClientConfig {
   backend: BackendAdapter;
   locationProvider: LocationProvider;
@@ -115,6 +127,48 @@ export class ProximityClient {
 
   async deleteAllData(): Promise<void> {
     return this.backend.deleteAllData();
+  }
+
+  monitorNearby(config: ProximityMonitorConfig): ProximityMonitorHandle {
+    const nearbySet = new Set<string>();
+    let stopped = false;
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const check = async () => {
+      if (stopped) return;
+      try {
+        const results = await this.getNearbyContacts(config.radiusMeters);
+        const currentIds = new Set(results.map((r) => r.contactId));
+
+        for (const r of results) {
+          if (!nearbySet.has(r.contactId)) {
+            nearbySet.add(r.contactId);
+            config.onEnter?.(r);
+          }
+        }
+
+        for (const id of nearbySet) {
+          if (!currentIds.has(id)) {
+            nearbySet.delete(id);
+            config.onLeave?.(id);
+          }
+        }
+      } catch (err) {
+        config.onError?.(
+          err instanceof Error ? err : new Error(String(err)),
+        );
+      }
+    };
+
+    check();
+    timer = setInterval(check, config.intervalMs ?? 30_000);
+
+    return {
+      stop() {
+        stopped = true;
+        if (timer !== null) clearInterval(timer);
+      },
+    };
   }
 }
 
