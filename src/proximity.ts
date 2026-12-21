@@ -13,19 +13,23 @@ export interface ProximityClientConfig {
   backend: BackendAdapter;
   locationProvider: LocationProvider;
   staleThresholdMs?: number;
+  locationTtlMs?: number;
 }
 
 const DEFAULT_STALE_MS = 5 * 60 * 1000;
+const DEFAULT_TTL_MS = 30 * 60 * 1000;
 
 export class ProximityClient {
   private readonly backend: BackendAdapter;
   private readonly location: LocationProvider;
   private readonly staleThresholdMs: number;
+  private readonly locationTtlMs: number;
 
   constructor(config: ProximityClientConfig) {
     this.backend = config.backend;
     this.location = config.locationProvider;
     this.staleThresholdMs = config.staleThresholdMs ?? DEFAULT_STALE_MS;
+    this.locationTtlMs = config.locationTtlMs ?? DEFAULT_TTL_MS;
   }
 
   async getContacts(): Promise<Contact[]> {
@@ -66,7 +70,10 @@ export class ProximityClient {
   }
 
   async getContactLocation(contactId: string): Promise<SharedLocation | null> {
-    return this.backend.getSharedLocation(contactId);
+    const loc = await this.backend.getSharedLocation(contactId);
+    if (!loc) return null;
+    if (isLocationStale(loc.sample, this.locationTtlMs)) return null;
+    return loc;
   }
 
   async getNearbyContacts(
@@ -79,6 +86,7 @@ export class ProximityClient {
 
     const results: ProximityResult[] = [];
     for (const loc of shared) {
+      if (isLocationStale(loc.sample, this.locationTtlMs)) continue;
       const dist = distanceBetween(myLocation, loc.sample);
       if (radiusMeters !== undefined && dist > radiusMeters) continue;
 
