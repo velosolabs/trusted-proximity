@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  repository-baseline:
-    name: Repository baseline
+  ci:
+    name: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
