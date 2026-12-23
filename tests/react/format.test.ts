@@ -43,6 +43,14 @@ describe("formatLastUpdated", () => {
     const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
     expect(formatLastUpdated(threeDaysAgo)).toBe("3d ago");
   });
+
+  it("returns 'Unknown' for malformed timestamp (VLABS-1324)", () => {
+    expect(formatLastUpdated("not-a-timestamp")).toBe("Unknown");
+  });
+
+  it("returns 'Unknown' for empty string timestamp", () => {
+    expect(formatLastUpdated("")).toBe("Unknown");
+  });
 });
 
 describe("getFreshnessLevel", () => {
@@ -71,6 +79,15 @@ describe("getFreshnessLevel", () => {
   it("returns 'offline' for very old", () => {
     const veryOld = new Date(Date.now() - offline - 1000).toISOString();
     expect(getFreshnessLevel(veryOld, stale, offline)).toBe("offline");
+  });
+
+  it("returns 'offline' for malformed timestamp (VLABS-1324)", () => {
+    expect(getFreshnessLevel("not-a-timestamp", stale, offline)).toBe("offline");
+  });
+
+  it("returns 'offline' for future timestamp", () => {
+    const future = new Date(Date.now() + 600_000).toISOString();
+    expect(getFreshnessLevel(future, stale, offline)).toBe("offline");
   });
 });
 

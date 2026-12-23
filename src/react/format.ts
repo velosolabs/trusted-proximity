@@ -9,7 +9,9 @@ export function formatDistance(meters: number | null): string {
 }
 
 export function formatLastUpdated(timestamp: string): string {
-  const age = Date.now() - new Date(timestamp).getTime();
+  const ts = new Date(timestamp).getTime();
+  if (!Number.isFinite(ts)) return "Unknown";
+  const age = Date.now() - ts;
   if (age < 0) return "just now";
   const seconds = Math.floor(age / 1000);
   if (seconds < 60) return "just now";
@@ -27,7 +29,10 @@ export function getFreshnessLevel(
   offlineThresholdMs: number,
 ): FreshnessLevel {
   if (!lastUpdated) return "offline";
-  const age = Date.now() - new Date(lastUpdated).getTime();
+  const ts = new Date(lastUpdated).getTime();
+  if (!Number.isFinite(ts)) return "offline";
+  const age = Date.now() - ts;
+  if (age < 0) return "offline";
   if (age < staleThresholdMs / 2) return "live";
   if (age < staleThresholdMs) return "recent";
   if (age < offlineThresholdMs) return "stale";
