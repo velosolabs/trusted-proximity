@@ -89,4 +89,20 @@ describe("isLocationStale", () => {
     const sample = makeSample(0, 0, exact);
     expect(isLocationStale(sample, 300_000)).toBe(true);
   });
+
+  it("returns true for malformed timestamp (VLABS-1324)", () => {
+    const sample = makeSample(0, 0, "not-a-timestamp");
+    expect(isLocationStale(sample, 300_000)).toBe(true);
+  });
+
+  it("returns true for empty string timestamp", () => {
+    const sample = makeSample(0, 0, "");
+    expect(isLocationStale(sample, 300_000)).toBe(true);
+  });
+
+  it("returns true for future timestamp", () => {
+    const future = new Date(Date.now() + 600_000).toISOString();
+    const sample = makeSample(0, 0, future);
+    expect(isLocationStale(sample, 300_000)).toBe(true);
+  });
 });

@@ -29,7 +29,10 @@ export function isLocationStale(
   sample: LocationSample,
   maxAgeMs: number,
 ): boolean {
-  const age = Date.now() - new Date(sample.timestamp).getTime();
+  const ts = new Date(sample.timestamp).getTime();
+  if (!Number.isFinite(ts)) return true;
+  const age = Date.now() - ts;
+  if (age < 0) return true;
   return age > maxAgeMs;
 }
 
